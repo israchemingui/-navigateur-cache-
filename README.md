@@ -25,7 +25,7 @@ Un **client HTTP intégré** et un **serveur de test** permettent de démontrer 
 
 ## Dépôt GitHub
 
-https://github.com/<utilisateur>/<depot>
+https://github.com/israchemingui/-navigateur-cache-
 
 ## Installation et configuration
 
@@ -33,8 +33,8 @@ https://github.com/<utilisateur>/<depot>
    (sous Windows, cocher « Add Python to PATH »). Vérifier : `python --version`.
 2. Récupérer le projet :
    ```
-   git clone https://github.com/<utilisateur>/<depot>.git
-   cd <depot>
+   git clone https://github.com/israchemingui/-navigateur-cache-.git
+   cd -navigateur-cache-
    ```
 3. Aucune bibliothèque à installer (`pip` n'est pas nécessaire).
 4. (Optionnel) Renseigner les membres, le groupe de TD et le lien GitHub dans `projet.json`.
