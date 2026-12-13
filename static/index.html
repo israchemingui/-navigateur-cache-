@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Navigateur Cache</title>
+<link rel="stylesheet" href="/__ui/style.css">
+</head>
+<body>
+<header class="toolbar">
+  <button id="btnBack" title="Précédent">&#9664;</button>
+  <button id="btnFwd" title="Suivant">&#9654;</button>
+  <button id="btnReload" title="Recharger (utilise le cache)">&#10227;</button>
+  <button id="btnHard" title="Recharger en ignorant le cache (supprime l'entrée puis recharge)">&#10227; sans cache</button>
+  <button id="btnHome" title="Accueil">&#8962;</button>
+  <form id="urlForm">
+    <span id="pageBadge" class="badge">-</span>
+    <input id="url" type="text" placeholder="Saisir une adresse ou une recherche…" autocomplete="off" spellcheck="false">
+  </form>
+  <button id="btnPanel" title="Afficher/masquer le panneau">&#9776; Panneau</button>
+</header>
+
+<main>
+  <section id="viewWrap">
+    <iframe id="view" name="view"></iframe>
+  </section>
+
+  <div id="splitter"></div>
+
+  <aside id="panel">
+    <nav class="tabs">
+      <button data-tab="reqs" class="active">Requêtes <span id="reqCount" class="count">0</span></button>
+      <button data-tab="client">Client HTTP</button>
+      <button data-tab="ref">Codes &amp; méthodes</button>
+      <button data-tab="cache">Cache <span id="cacheCount" class="count">0</span></button>
+      <button data-tab="stats">Stats</button>
+      <button data-tab="about">À propos</button>
+    </nav>
+
+    <!-- Requêtes -->
+    <div class="tab active" id="tab-reqs">
+      <div class="filters">
+        <input id="filter" type="search" placeholder="Filtrer les URL…">
+        <select id="methodFilter" title="Filtrer par méthode"><option value="">Toutes méthodes</option></select>
+        <label><input type="checkbox" id="pause"> Pause</label>
+        <button id="btnClearLog">Vider</button>
+      </div>
+      <div class="filters">
+        <span class="muted">Cache :</span><div class="chips" id="chips"></div>
+      </div>
+      <div class="filters">
+        <span class="muted">Réponse :</span><div class="chips" id="classChips"></div>
+      </div>
+      <div class="tablewrap">
+        <table id="reqTable">
+          <thead><tr><th>#</th><th>Heure</th><th>Méthode</th><th>Code</th><th>Cache</th><th>URL</th><th>Taille</th><th>Temps</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="details" class="details hidden"></div>
+    </div>
+
+    <!-- Client HTTP -->
+    <div class="tab" id="tab-client">
+      <div class="client">
+        <div class="row">
+          <select id="cMethod"></select>
+          <input id="cUrl" type="text" spellcheck="false" placeholder="/__test/items  ou  https://exemple.com/api">
+          <button id="cSend" class="primary">Envoyer</button>
+        </div>
+        <div class="row">
+          <select id="cPreset"><option value="">— Scénarios de démonstration —</option></select>
+          <button id="cRunAll" title="Exécute tous les scénarios à la suite">&#9654; Tout tester</button>
+        </div>
+        <div class="row two">
+          <label><span>En-têtes (un par ligne : « Nom: valeur »)</span>
+            <textarea id="cHeaders" rows="3" spellcheck="false"></textarea></label>
+          <label><span>Corps de la requête</span>
+            <textarea id="cBody" rows="3" spellcheck="false"></textarea></label>
+        </div>
+        <label class="muted"><input type="checkbox" id="cCache"> GET/HEAD : passer par le cache du proxy</label>
+        <div id="cMethodInfo" class="info"></div>
+      </div>
+      <div id="cResp" class="resp"><p class="muted">La réponse s'affichera ici : code d'état, en-têtes et corps.</p></div>
+    </div>
+
+    <!-- Référentiel -->
+    <div class="tab" id="tab-ref">
+      <div class="refwrap">
+        <h4>Méthodes HTTP</h4>
+        <table id="methodTable" class="reftable">
+          <thead><tr><th>Méthode</th><th>Description</th><th title="Ne modifie pas le serveur">Sûre</th><th title="Répéter = même effet">Idem.</th><th title="Peut contenir un corps">Corps</th><th>Vue</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h4>Codes d'état (réponses)</h4>
+        <div class="filters">
+          <input id="refFilter" type="search" placeholder="Chercher un code ou un mot…">
+          <label><input type="checkbox" id="refSeen"> seulement ceux observés</label>
+        </div>
+        <div id="statusRef"></div>
+      </div>
+    </div>
+
+    <!-- Cache -->
+    <div class="tab" id="tab-cache">
+      <div class="filters">
+        <input id="cacheFilter" type="search" placeholder="Filtrer…">
+        <span id="cacheSize"></span>
+        <button id="btnClearCache" class="danger">Vider le cache</button>
+      </div>
+      <div class="tablewrap">
+        <table id="cacheTable">
+          <thead><tr><th>État</th><th>URL</th><th>Type</th><th>Taille</th><th>Âge</th><th>Reste</th><th>Hits</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="tab" id="tab-stats">
+      <div id="statsBox"></div>
+      <h4>Réglages</h4>
+      <div class="settings">
+        <label>TTL par défaut (s) <input id="cfgTtl" type="number" min="0"></label>
+        <label>Taille max (Mo) <input id="cfgMax" type="number" min="1" step="1"></label>
+        <button id="btnSaveCfg">Appliquer</button>
+      </div>
+      <h4>Légende du cache</h4>
+      <ul class="legend">
+        <li><span class="badge HIT">HIT</span> servi directement depuis le cache (frais)</li>
+        <li><span class="badge MISS">MISS</span> absent du cache : téléchargé puis stocké</li>
+        <li><span class="badge EXPIRED">EXPIRED</span> était en cache mais périmé : re-téléchargé</li>
+        <li><span class="badge REVALIDATED">REVALIDATED</span> périmé, le serveur a répondu 304 : copie du cache réutilisée</li>
+        <li><span class="badge STALE">STALE</span> serveur injoignable : copie périmée servie</li>
+        <li><span class="badge BYPASS">BYPASS</span> non cachable (POST/PUT/PATCH/DELETE, no-store, private…) ou envoyé sans le cache</li>
+        <li><span class="badge TUNNEL">TUNNEL</span> HTTPS en mode proxy (chiffré, non cachable)</li>
+        <li><span class="badge ERROR">ERROR</span> échec réseau (pas de réponse du serveur)</li>
+      </ul>
+    </div>
+
+    <!-- À propos -->
+    <div class="tab" id="tab-about">
+      <div id="aboutBox" class="about"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="/__ui/app.js"></script>
+</body>
+</html>

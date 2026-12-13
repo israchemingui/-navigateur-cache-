@@ -1,0 +1,10 @@
+{
+  "titre": "Navigateur Cache — navigateur personnalisé avec proxy-cache HTTP",
+  "membres": [
+    { "nom": "NOM1", "prenom": "Prénom1" },
+    { "nom": "NOM2", "prenom": "Prénom2" }
+  ],
+  "groupe_td": "TD ?",
+  "module": "Programmation serveur",
+  "github": "https://github.com/<utilisateur>/<depot>"
+}
